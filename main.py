@@ -13,6 +13,19 @@ REPLY = (
 )
 
 
+CHAR_LIMIT = 200
+
+
+def check_reply(text: str) -> str:
+    if not text.strip():
+        raise SystemExit("auto-reply must not be blank")
+    if "\n" in text:
+        raise SystemExit("auto-reply must stay on one line")
+    if len(text) > CHAR_LIMIT:
+        raise SystemExit(f"auto-reply is {len(text)} chars, over the {CHAR_LIMIT} limit")
+    return text
+
+
 def output_path() -> Path:
     folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     folder.mkdir(parents=True, exist_ok=True)
@@ -20,7 +33,12 @@ def output_path() -> Path:
 
 
 def main() -> None:
-    output_path().write_text(REPLY, encoding="utf-8")
+    reply = check_reply(REPLY)
+    path = output_path()
+    path.write_text(reply, encoding="utf-8")
+    if path.read_text(encoding="utf-8") != reply:
+        raise SystemExit("written auto-reply does not match the source line")
+    print(f"wrote {len(reply)} chars to {path}")
 
 
 if __name__ == "__main__":
